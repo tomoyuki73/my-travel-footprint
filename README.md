@@ -1,19 +1,20 @@
-# My Travel Footprint V2
+# My Travel Footprint — V3
 
-個人旅行足跡互動世界地圖（繁體中文）。
+個人旅行足跡互動地圖（繁體中文）。使用 Leaflet + OpenStreetMap。
 
-## V2 改善
-- 重新設計為 Travel Magazine × Personal Travel Journal 風格。
-- 初始只顯示 107 筆旅行目的地，GPS 照片點預設關閉。
-- 開啟 GPS 照片點時，依地圖可視範圍與縮放程度進行畫面網格群集，不再建立 20,223 個獨立 Leaflet 標記。
-- 保留全部 20,223 筆有效 GPS 原始座標於 `travel-data.json`。
-- 保留年份、月份、國家、城市篩選與旅行清單。
+## 檔案
+- `index.html`：網站介面、篩選及地圖程式
+- `travel-data.json`：旅行目的地及 GPS 照片資料（保留原始資料）
+
+## V3 更新
+- 旅行雜誌封面式首頁視覺。
+- 年份、月份、國家、城市均可全選／清除。
+- 選擇國家後，年份、月份及城市選項自動縮小至該國的旅行紀錄。
+- GPS 照片點依所選國家的已造訪地點地理範圍及年份／月份篩選，再按地圖視野動態群集；預設關閉。
+- 保留 V2 輕量化顯示方式，不逐一建立 20,223 個 Leaflet 標記。
 
 ## 部署
-將 `index.html`、`travel-data.json`、`README.md` 放在 GitHub repository 根目錄。Cloudflare Workers Builds 會依 GitHub commit 自動部署。
+將三個檔案放在同一個網站根目錄。更新 GitHub 時，`index.html` 與本 README 需更新；`travel-data.json` 沿用既有檔案即可。
 
-## 注意
-- GPS 照片點按鈕預設關閉，以減少初始渲染負擔。
-- GPS 群集依目前地圖可視範圍彙整；篩選年份／月份後會重新計算。
-- 城市代表位置為約略座標，GPS 照片位置來自原始資料。
-- 地圖底圖由 OpenStreetMap 提供，Leaflet 與底圖需連線載入。
+## 資料判讀提醒
+GPS 國家篩選使用每個國家已記錄旅行城市座標所形成的地理範圍（周邊緩衝），並非精確國界多邊形。靠近國界的照片點可能需要進一步校正。
