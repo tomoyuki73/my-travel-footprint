@@ -1,20 +1,19 @@
-# My Travel Footprint
+# My Travel Footprint V2
 
-第一版互動式旅行足跡地圖（繁體中文）。
+個人旅行足跡互動世界地圖（繁體中文）。
 
-## 檔案
-- `index.html`：Leaflet + OpenStreetMap 互動地圖
-- `travel-data.json`：107 筆旅行紀錄與有效 GPS 照片座標
-
-## 本版資料範圍
-- 旅行清單：107 筆，來源 `旅遊紀錄_2007-2026.xlsx`
-- 相簿座標：25,581 筆原始紀錄，其中 20,223 筆具有有效且非 (0,0) GPS 座標
-- 未猜測缺少的年月；城市未明或沒有座標的紀錄仍保留在清單中
-- 城市代表位置為地圖示意座標，不等於照片拍攝點；照片 GPS 點使用原始 CSV 座標
-
-## 本機預覽
-將 `index.html` 和 `travel-data.json` 放在同一資料夾。用本機靜態伺服器或部署至 Cloudflare Pages/Workers 靜態資產即可；直接以 `file://` 開啟時，瀏覽器可能阻擋 JSON 載入。
+## V2 改善
+- 重新設計為 Travel Magazine × Personal Travel Journal 風格。
+- 初始只顯示 107 筆旅行目的地，GPS 照片點預設關閉。
+- 開啟 GPS 照片點時，依地圖可視範圍與縮放程度進行畫面網格群集，不再建立 20,223 個獨立 Leaflet 標記。
+- 保留全部 20,223 筆有效 GPS 原始座標於 `travel-data.json`。
+- 保留年份、月份、國家、城市篩選與旅行清單。
 
 ## 部署
-建立獨立 GitHub Repository，將這三個檔案放在 repository 根目錄，再連接 Cloudflare Pages。此版本尚未部署，也不會修改 Seoul-2027-Travel。
+將 `index.html`、`travel-data.json`、`README.md` 放在 GitHub repository 根目錄。Cloudflare Workers Builds 會依 GitHub commit 自動部署。
 
+## 注意
+- GPS 照片點按鈕預設關閉，以減少初始渲染負擔。
+- GPS 群集依目前地圖可視範圍彙整；篩選年份／月份後會重新計算。
+- 城市代表位置為約略座標，GPS 照片位置來自原始資料。
+- 地圖底圖由 OpenStreetMap 提供，Leaflet 與底圖需連線載入。
