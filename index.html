@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Travel Footprint｜旅行足跡</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#202b35;--muted:#697783;--line:#e4e9ed;--paper:#f5f7f8;--accent:#1d6570;--accent2:#d97745}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+header{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.brand{font-size:18px;font-weight:750;letter-spacing:.02em}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.16em;margin-top:3px}
+.topmeta{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:330px 1fr;height:calc(100vh - 76px)}
+aside{background:#fff;border-right:1px solid var(--line);overflow:auto;padding:18px 18px 30px}
+main{position:relative;min-width:0}#map{height:100%;width:100%;background:#e8eef0}
+.section{border-bottom:1px solid var(--line);padding:0 0 16px;margin-bottom:16px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.stat{background:#f4f7f8;border-radius:9px;padding:10px}.stat b{font-size:21px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.search{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;margin-bottom:10px}
+.checkgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 4px;max-height:148px;overflow:auto}
+.checkgrid label,.country-list label,.city-list label{font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0}
+input[type=checkbox]{accent-color:var(--accent);margin:0}
+.country-list,.city-list{display:grid;gap:7px;max-height:190px;overflow:auto}
+.rowhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.smallbtn{border:0;background:transparent;color:var(--accent);font-size:11px;cursor:pointer;padding:2px}
+#destList{display:grid;gap:7px;max-height:260px;overflow:auto}
+.dest{border:1px solid var(--line);border-radius:8px;padding:8px 9px;display:flex;gap:8px;align-items:flex-start;font-size:12px}
+.dest .meta{color:var(--muted);font-size:10px;margin-top:3px}
+.legend{position:absolute;z-index:500;bottom:18px;left:18px;background:#fffE;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:11px;box-shadow:0 2px 10px #0001}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#287c91;margin-right:6px}.pin{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d97745;margin-right:6px}
+.mapnote{position:absolute;z-index:500;top:14px;right:14px;background:#fffE;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:11px;color:var(--muted)}
+#status{font-size:11px;color:var(--muted);line-height:1.5}
+.leaflet-popup-content{font-size:12px;line-height:1.5}
+@media(max-width:760px){header{height:64px;padding:0 14px}.layout{grid-template-columns:1fr;grid-template-rows:42vh 1fr;height:calc(100vh - 64px)}main{grid-row:1}aside{grid-row:2;border-right:0;border-top:1px solid var(--line);padding:14px}.legend{bottom:10px;left:10px}.mapnote{top:10px;right:10px}}
+</style>
+</head>
+<body>
+<header><div class="brand">MY TRAVEL FOOTPRINT<small>PERSONAL JOURNEY ATLAS · 2007—2026</small></div><div class="topmeta">互動式世界地圖</div></header>
+<div class="layout">
+<aside>
+ <div class="stats"><div class="stat"><b id="destCount">—</b><span>旅行目的地紀錄</span></div><div class="stat"><b id="photoCount">—</b><span>有 GPS 的照片點</span></div></div>
+ <section class="section"><h2>年份 Year</h2><div id="years" class="checkgrid"></div></section>
+ <section class="section"><h2>月份 Month</h2><div id="months" class="checkgrid"></div></section>
+ <section class="section"><div class="rowhead"><h2 style="margin:0">國家／地區 Country</h2><button class="smallbtn" id="countryAll">全選／清除</button></div><input class="search" id="countrySearch" placeholder="搜尋國家／地區"><div id="countries" class="country-list"></div></section>
+ <section class="section"><div class="rowhead"><h2 style="margin:0">城市／目的地 City</h2><button class="smallbtn" id="cityAll">全選／清除</button></div><input class="search" id="citySearch" placeholder="搜尋城市／目的地"><div id="cities" class="city-list"></div></section>
+ <section class="section"><div class="rowhead"><h2 style="margin:0">旅行紀錄</h2><button class="smallbtn" id="reset">重設篩選</button></div><div id="destList"></div></section>
+ <div id="status">正在載入資料……</div>
+</aside>
+<main><div id="map"></div><div class="mapnote">勾選左側條件，即時篩選照片 GPS 與旅行目的地</div><div class="legend"><div><span class="dot"></span>照片 GPS 位置</div><div style="margin-top:5px"><span class="pin"></span>城市代表位置（約略）</div></div></main>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const map=L.map('map',{preferCanvas:true,worldCopyJump:true}).setView([25,10],2);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const photoLayer=L.layerGroup().addTo(map),destLayer=L.layerGroup().addTo(map);
+let data,years=new Set(),months=new Set(),countries=new Set(),cities=new Set();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function checkboxList(container,values,set,cls=''){ $(container).innerHTML=values.map(v=>`<label class="${cls}"><input type="checkbox" value="${esc(v)}" checked><span>${esc(v)}</span></label>`).join('');$(container).querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{i.checked?set.add(i.value):set.delete(i.value);render()})); }
+function filteredDest(){return data.destinations.filter(d=>(!years.size||years.has(String(d.year)))&&(!countries.size||countries.has(d.country))&&(!cities.size||cities.has(d.city))&&(!months.size||!d.months.length||d.months.some(m=>months.has(String(m)))));}
+function render(){
+ const chosen=filteredDest(),allowedCountries=new Set(chosen.map(d=>d.country)),allowedCities=new Set(chosen.map(d=>d.city));
+ photoLayer.clearLayers();destLayer.clearLayers();
+ const photoYears=years,photoMonths=months;
+ const selectedPhotos=data.photos.filter(p=>(!photoYears.size||photoYears.has(p[0].slice(0,4)))&&(!photoMonths.size||photoMonths.has(String(Number(p[0].slice(5,7))))));
+ const canvas=L.canvas({padding:.5});
+ selectedPhotos.forEach(p=>L.circleMarker([p[1],p[2]],{renderer:canvas,radius:2.2,stroke:false,fillColor:'#287c91',fillOpacity:.48}).bindPopup(`<b>${esc(p[3])}</b><br>${esc(p[0])}`).addTo(photoLayer));
+ chosen.forEach(d=>{if(d.lat!==null&&d.lon!==null)L.circleMarker([d.lat,d.lon],{radius:6,color:'#fff',weight:1.5,fillColor:'#d97745',fillOpacity:.95}).bindPopup(`<b>${esc(d.city)}</b><br>${esc(d.country)} · ${d.year}${d.period?' · '+esc(d.period):''}<br>${esc(d.note)}`).addTo(destLayer)});
+ $('destList').innerHTML=chosen.map(d=>`<div class="dest"><input type="checkbox" checked disabled><div><b>${esc(d.city)}</b><div class="meta">${esc(d.country)} · ${d.year}${d.period?' · '+esc(d.period):''}${d.coordinate_type==='unavailable'?' · 尚無城市座標':''}</div></div></div>`).join('');
+ $('destCount').textContent=chosen.length;$('photoCount').textContent=selectedPhotos.length.toLocaleString();
+ $('status').textContent=`目前顯示 ${selectedPhotos.length.toLocaleString()} 個照片 GPS 點、${chosen.length} 筆旅行紀錄。照片點只採用原始資料中有效且非 0,0 的座標；城市代表位置為示意座標。`;
+}
+function setup(){
+ const ys=[...new Set(data.destinations.map(d=>String(d.year)))].sort();
+ const ms=Array.from({length:12},(_,i)=>String(i+1));
+ years=new Set(ys);months=new Set(ms);
+ checkboxList('years',ys,years);checkboxList('months',ms,months);
+ countries=new Set(data.destinations.map(d=>d.country));cities=new Set(data.destinations.map(d=>d.city));
+ checkboxList('countries',[...countries].sort(),countries);checkboxList('cities',[...cities].sort(),cities);
+ $('countryAll').onclick=()=>toggleAll('countries',countries);$('cityAll').onclick=()=>toggleAll('cities',cities);
+ $('countrySearch').oninput=e=>filterLabels('countries',e.target.value);$('citySearch').oninput=e=>filterLabels('cities',e.target.value);
+ $('reset').onclick=()=>{years=new Set(ys);months=new Set(ms);countries=new Set(data.destinations.map(d=>d.country));cities=new Set(data.destinations.map(d=>d.city));setup();render()};
+ render();
+}
+function toggleAll(id,set){const inputs=[...$(id).querySelectorAll('input')],all=inputs.every(i=>i.checked);inputs.forEach(i=>{i.checked=!all;i.dispatchEvent(new Event('change'))})}
+function filterLabels(id,q){$(id).querySelectorAll('label').forEach(l=>l.style.display=l.textContent.toLowerCase().includes(q.toLowerCase())?'flex':'none')}
+fetch('./travel-data.json').then(r=>{if(!r.ok)throw Error('找不到 travel-data.json');return r.json()}).then(d=>{data=d;$('destCount').textContent=d.destinations.length;$('photoCount').textContent=d.source_summary.photo_rows_with_valid_gps.toLocaleString();setup();}).catch(e=>{$('status').textContent='資料載入失敗：'+e.message+'。請確認 index.html 與 travel-data.json 放在同一資料夾。'});
+</script>
+</body></html>
