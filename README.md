@@ -17,3 +17,4 @@
 
 ## 部署
 建立獨立 GitHub Repository，將這三個檔案放在 repository 根目錄，再連接 Cloudflare Pages。此版本尚未部署，也不會修改 Seoul-2027-Travel。
+
